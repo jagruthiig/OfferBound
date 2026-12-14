@@ -35,8 +35,8 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: maven
-      - name: Compile Spring Boot application
-        run: mvn -B -DskipTests package
+      - name: Compile and package production application
+        run: mvn -B -Dmaven.test.skip=true package
 
   ai-service:
     runs-on: ubuntu-latest
