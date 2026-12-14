@@ -1,0 +1,23 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+Frontend/.env
+
+# Java / Maven
+**/target/
+
+# Python
+**/__pycache__/
+**/*.py[cod]
+**/.venv/
+**/venv/
+
+# Node
+**/node_modules/
+Frontend/dist/
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store
