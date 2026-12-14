@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
 
 import {
@@ -38,11 +38,33 @@ export default function Interview() {
   const [error, setError] =
     useState('');
 
+  const [voiceSupported, setVoiceSupported] =
+    useState(false);
+
+  const [listening, setListening] =
+    useState(false);
+
+  const [voiceError, setVoiceError] =
+    useState('');
+
+  const recognitionRef = useRef<any>(null);
+
 
   useEffect(() => {
+    const speechWindow = window as any;
+    setVoiceSupported(
+      Boolean(
+        speechWindow.SpeechRecognition ||
+        speechWindow.webkitSpeechRecognition
+      ) && 'speechSynthesis' in window
+    );
 
     startInterview();
 
+    return () => {
+      recognitionRef.current?.stop();
+      window.speechSynthesis?.cancel();
+    };
   }, []);
 
 
@@ -118,7 +140,93 @@ export default function Interview() {
   }
 
 
+  function speakCurrentQuestion() {
+    if (!('speechSynthesis' in window)) {
+      setVoiceError('Text-to-speech is not supported in this browser.');
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(
+      questions[currentQuestion]
+    );
+    utterance.lang = 'en-US';
+    window.speechSynthesis.speak(utterance);
+    setVoiceError('');
+  }
+
+  function startVoiceAnswer() {
+    const speechWindow = window as any;
+    const SpeechRecognition =
+      speechWindow.SpeechRecognition ||
+      speechWindow.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      setVoiceError(
+        'Speech recognition is not available. Use a supported browser or type your answer.'
+      );
+      return;
+    }
+
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.continuous = true;
+    recognition.interimResults = false;
+
+    recognition.onresult = (event: any) => {
+      let spokenText = '';
+      for (let index = event.resultIndex; index < event.results.length; index += 1) {
+        if (event.results[index].isFinal) {
+          spokenText += event.results[index][0].transcript;
+        }
+      }
+
+      const cleanedText = spokenText.trim();
+      if (cleanedText) {
+        setAnswer((current) =>
+          [current.trim(), cleanedText].filter(Boolean).join(' ')
+        );
+      }
+    };
+
+    recognition.onerror = (event: any) => {
+      setVoiceError(
+        event.error === 'not-allowed'
+          ? 'Microphone permission was denied. Allow microphone access or type your answer.'
+          : 'Voice recognition stopped. You can retry or type your answer.'
+      );
+      setListening(false);
+    };
+
+    recognition.onend = () => {
+      setListening(false);
+    };
+
+    recognitionRef.current = recognition;
+    setVoiceError('');
+    setListening(true);
+
+    try {
+      recognition.start();
+    } catch {
+      setListening(false);
+      setVoiceError('Could not start voice recognition. Please try again.');
+    }
+  }
+
+  function stopVoiceAnswer() {
+    recognitionRef.current?.stop();
+    setListening(false);
+  }
+
   async function submitAnswer() {
+    if (listening) {
+      stopVoiceAnswer();
+    }
 
     if (!answer.trim()) {
 
@@ -595,6 +703,57 @@ export default function Interview() {
         </div>
 
 
+        {/* VOICE CONTROLS */}
+
+        <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={speakCurrentQuestion}
+              className="px-4 py-2 rounded-lg border border-gray-300 hover:bg-gray-50"
+            >
+              Read question aloud
+            </button>
+
+            {!listening ? (
+              <button
+                type="button"
+                onClick={startVoiceAnswer}
+                disabled={!voiceSupported}
+                className="px-4 py-2 rounded-lg bg-indigo-600 text-white disabled:opacity-50"
+              >
+                Start voice answer
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={stopVoiceAnswer}
+                className="px-4 py-2 rounded-lg bg-red-600 text-white"
+              >
+                Stop listening
+              </button>
+            )}
+
+            <span className="text-sm text-gray-500">
+              {listening
+                ? 'Listening… speak your answer.'
+                : voiceSupported
+                  ? 'Voice input is available. You can also type below.'
+                  : 'Voice input is not supported here; typing is always available.'}
+            </span>
+          </div>
+
+          {voiceError && (
+            <p role="status" className="text-sm text-red-600 mt-3">
+              {voiceError}
+            </p>
+          )}
+          <p className="text-xs text-gray-400 mt-3">
+            Voice features use your browser’s speech services. Microphone permission is required for spoken answers.
+          </p>
+        </div>
+
+
         {/* ANSWER */}
 
         <div className="bg-white rounded-xl shadow-sm p-6">
@@ -608,7 +767,7 @@ export default function Interview() {
             onChange={(e) =>
               setAnswer(e.target.value)
             }
-            placeholder="Type your answer here..."
+            placeholder="Speak using Start voice answer or type your answer here..."
             rows={8}
             className="w-full border rounded-xl p-4 resize-none focus:outline-none focus:ring-2"
           />
