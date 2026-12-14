@@ -70,7 +70,7 @@ OfferBound solves this by providing personalized resume analysis and interview p
 * 💡 AI-powered resume improvement suggestions
 * 📝 Tailored resume generation
 * 📥 Tailored resume PDF export
-* 🎤 Personalized mock interview questions
+* 🎤 Personalized mock interview questions with browser-based spoken prompts and speech-to-text answers
 * 🔐 JWT-based authentication
 
 ---
@@ -80,7 +80,7 @@ OfferBound solves this by providing personalized resume analysis and interview p
 ### 1. Clone Repository
 
 ```bash
-git clone https://github.com/jagruthigadila564-dotcom/OfferBound.git
+git clone https://github.com/jagruthiig/OfferBound.git
 cd OfferBound
 ```
 
@@ -117,7 +117,6 @@ npm run dev
 
 ## Future Enhancements
 
-* 🎤 Voice-based AI mock interviews
 * 📈 Interview performance analysis
 * 🎓 Personalized skill-learning roadmaps
 * 💼 Job recommendation system
@@ -127,5 +126,18 @@ npm run dev
 
 ---
 
+## Voice interview support
+
+The interview page includes optional browser speech features:
+- Text-to-speech reads the current interview question aloud.
+- Browser speech recognition converts spoken answers into editable text.
+- Typed answers remain available as a fallback.
+
+Speech recognition support varies by browser and operating system. Use a secure origin (HTTPS or localhost) and grant microphone permission. This is a browser-assisted voice workflow, not a low-latency streaming audio conversation.
+
+## Frontend environment
+
+Copy `Frontend/.env.example` to `Frontend/.env` and set `VITE_API_URL` to the Spring Boot API base URL. Environment files are ignored by Git; do not commit credentials or private endpoints.
+
 ## Project Status
-Currently under active development.....
+Active development. Core workflows include resume analysis, tailored resume export, and text/voice-assisted mock interviews.
