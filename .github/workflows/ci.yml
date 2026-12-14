@@ -100,5 +100,17 @@ jobs:
       - uses: actions/checkout@v7
       - name: Validate Compose configuration
         run: docker compose config --quiet
-      - name: Build all production images
-        run: docker compose build
+      - name: Build all production images (retry transient registry throttling)
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if docker compose build; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Container build failed (attempt $attempt/3); retrying after 20 seconds..."
+              sleep 20
+            fi
+          done
+          echo "Container image build failed after 3 attempts."
+          exit 1
