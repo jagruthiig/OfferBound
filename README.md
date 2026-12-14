@@ -1,18 +1,54 @@
-# OfferBound
+# OfferBound — AI Resume Analysis & Mock Interview Platform
 
-**AI-powered resume analysis and personalized live mock interviews**
+[![CI](https://github.com/jagruthiig/OfferBound/actions/workflows/ci.yml/badge.svg)](https://github.com/jagruthiig/OfferBound/actions/workflows/ci.yml)
+[![Frontend](https://img.shields.io/badge/Frontend-React%20%2B%20TypeScript-3178C6?logo=typescript&logoColor=white)](Frontend/)
+[![Backend](https://img.shields.io/badge/Backend-Spring%20Boot-6DB33F?logo=springboot&logoColor=white)](backend/)
+[![AI Service](https://img.shields.io/badge/AI-Python%20%2B%20FastAPI-009688?logo=fastapi&logoColor=white)](ai-service/)
 
-OfferBound helps students and job seekers prepare for opportunities by comparing a resume with a target job description, identifying skill gaps, generating a tailored resume, and conducting a live AI mock interview.
+**OfferBound helps job seekers prepare for a target role by analyzing their resume against a job description, identifying skill gaps, creating tailored resume content, and practicing with a personalized AI mock interviewer.**
 
-## Current capabilities
+The application combines a React frontend, a Spring Boot API, a MySQL database, and a Python AI service powered by Google Gemini.
 
-- Resume upload and PDF text extraction
-- Resume-to-job-description analysis
-- ATS compatibility score, matched skills, and missing skills
-- AI-generated resume strengths, weaknesses, and improvement suggestions
-- Tailored resume content and PDF export
-- **Personalized AI Mock Interview** — live voice-based questions based on the uploaded resume and job description, follow-up questions, typed-answer fallback, and interview feedback
-- Optional in-browser camera preview; webcam video is not recorded or uploaded by OfferBound
+## What you can do
+
+- **Analyze a resume:** Upload a PDF and extract its text for analysis.
+- **Compare against a job description:** Review an ATS-style compatibility score, matched skills, and missing skills.
+- **Improve your resume:** Get strengths, weaknesses, and actionable suggestions.
+- **Tailor and export:** Generate role-focused resume content and download a PDF.
+- **Practice an interview:** Generate questions from the resume and target job description, receive spoken questions, answer using your microphone or typed text, get adaptive follow-up questions, and review interview feedback.
+
+### How the voice interview works
+
+The *Personalized AI Mock Interview* uses browser speech features: the browser's speech synthesis reads each question aloud, and supported browser speech recognition converts spoken answers into editable text. Typed answers remain available as a fallback. Interview follow-ups and feedback are generated through the AI service.
+
+**Scope clarification:** this is a browser-assisted voice interview, not continuous real-time audio streaming or a WebRTC voice conversation. Speech-recognition availability and audio processing depend on the browser and its speech service. Microphone permission is required for spoken answers; use a supported browser and a secure context (HTTPS or localhost).
+
+The optional camera is only a local browser preview. OfferBound does not record or upload webcam video.
+
+## Technology stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS |
+| Backend API | Java 17, Spring Boot, Spring Security, JWT, Spring Data JPA |
+| Database | MySQL 8, Flyway migrations |
+| AI service | Python 3.12, FastAPI, Google Gemini |
+| PDF processing | Apache PDFBox |
+| Quality and delivery | Frontend typecheck/build, Maven tests, pytest, GitHub Actions, Docker Compose, Caddy |
+
+## Repository structure
+
+- `Frontend/` — user interface and browser-based interview experience
+- `backend/` — authenticated application API, persistence, resume workflows, and interview endpoints
+- `ai-service/` — resume analysis, interview question/follow-up generation, and feedback
+- `docs/` — deployment and project documentation
+- `docker-compose.yml`, `Caddyfile` — single-host container deployment scaffold
+
+## Before you deploy
+
+This repository includes security hardening, automated tests, and a container deployment scaffold, but it is **not yet certified or approved as production-ready**. Review [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) and [SECURITY.md](SECURITY.md). Remaining work includes additional authorization integration coverage, private durable upload storage, migration rehearsal, shared rate limiting for multi-instance deployments, operational monitoring/backups, provider/privacy review, and end-to-end staging verification.
+
+---
 
 ## Architecture
 
@@ -46,7 +82,7 @@ FastAPI AI service ---- Gemini API
 ### 1. Clone
 
 ```bash
-git clone https://github.com/jagruthigadila564-dotcom/OfferBound.git
+git clone https://github.com/jagruthiig/OfferBound.git
 cd OfferBound
 ```
 
@@ -130,7 +166,7 @@ cd ../ai-service
 python -m compileall -q .
 ```
 
-GitHub Actions runs these checks on pushes to feature branches and on pull requests to `main`.
+GitHub Actions runs these checks on pushes to `main` and on pull requests targeting `main`.
 
 ## Security and deployment
 
@@ -138,4 +174,4 @@ Read [SECURITY.md](SECURITY.md) and [PRODUCTION_READINESS.md](PRODUCTION_READINE
 
 ## Project status
 
-Active development. The `feature/production-readiness` branch contains initial hardening work; it is not yet a production release.
+The application and its current feature set are maintained on the `main` branch. The repository includes automated frontend, backend, AI-service, and container-build checks. A successful CI run confirms those checks pass; it does not by itself establish production readiness. Review [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) for the remaining deployment and security work.
